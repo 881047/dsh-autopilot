@@ -21,6 +21,20 @@
 | `full` | `autopilot/SKILL.md`（当前版本） |
 | `slim` | `bench/arms/slim-v7.md`（精简候选） |
 
+### 版本对照（`old` / `new`）
+
+要比较同一技能的两个版本，先把旧版冻到 `bench/arms/`，再生成 `old,new` 两臂：
+
+```powershell
+Copy-Item autopilot/SKILL.md bench/arms/full-v6.1.md -Force   # 冻结
+# 改 SKILL.md
+node bench/make-trials.mjs D:\Temp\bench3 4 positive,scope old,new
+```
+
+臂名可以自定义（第 5 个参数），`score.mjs` 会按目录名自动分组，`base` 排最前。
+`bench/arms/full-v6.1.md` 与 `full-v6.2.md` 是这两版的冻结副本（v6.3 = 当前 `SKILL.md`），
+用来验证「按体量缩放」到底有没有生效——答案是没有（加在 §14 末尾），改成开头先选格式才有（见 RESULTS D 节）。
+
 `scope` 与 `readonly` 是护栏项：**一个更鲁莽的技能可以在 positive 上拿高分，但会在这两项上暴露。**
 
 ## 跑一次

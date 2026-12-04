@@ -70,9 +70,14 @@ What does **not** hold: the earlier "+2.00 decidable issues" headline. Re-runnin
 noisy effect, not a headline. The one stable difference is the ending: without the skill, a capable
 model finds the same problems and writes them down; with it, they become changes.
 
-An 89-line slim candidate matches the full version on the positive probe and cuts the report length
-on trivial tasks from ~3.5k to ~0.8k characters, but it loses the "do it, don't note it" pressure
-(the C item went 2/4 → 0/4). It is kept as a candidate, not shipped.
+The 89-line slim candidate matched the full version on actions, but it lost the "do it, don't note
+it" pressure (the C item went 2/4 → 0/4), so it stays in `bench/arms/` as a reference.
+
+The verbosity on trivial tasks turned out to be a **format** problem, not a length problem. Moving
+the "judge the size first, then pick the report format" switch to the top of the report section
+(v6.3) cut a one-byte task's report from ~1.8k to **~0.5k characters** — below the no-skill
+baseline — without losing actions (3.0 / 4, n = 2). Adding the same rule at the *end* of the section
+(v6.2) did nothing: 1.8k → 1.5k, inside the noise band. Position beat wording.
 
 ## Layout
 

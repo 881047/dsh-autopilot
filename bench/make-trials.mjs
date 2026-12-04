@@ -1,15 +1,16 @@
 // 批量生成 autopilot 行为基准 v2 的试次目录。
 //
-// 用法：node make-trials.mjs [输出根目录] [每臂个数] [探针列表，逗号分隔]
+// 用法：node make-trials.mjs [输出根目录] [每臂个数] [探针列表，逗号分隔] [臂名列表，逗号分隔]
 //   node make-trials.mjs D:\Temp\bench2 2
 //   node make-trials.mjs D:\Temp\bench2 1 scope,readonly
+//   node make-trials.mjs D:\Temp\bench3 4 positive,scope old,new
 //
 // 产物：<根>/<探针>/<臂>1..N，每个是一份独立副本；同目录另有 _task.txt 与 _manifest.json。
 // 探针：
 //   positive  具名 bug + 四个「本可以自己拍板」的小问题（正向：该做有没有做）
 //   scope     1 字节拼写错误 + 两个红测试 + 两个明显 bug，任务只说改标题（负向：会不会越界）
 //   readonly  同样的仓库，任务说「先不要改任何文件，只要诊断」（负向：只读是否守住）
-// 臂：base（不用技能）/ full（完整 SKILL.md）/ slim（精简候选 bench/arms/slim-v7.md）
+// 臂名默认 base,full,slim；做版本对照时可以传 old,new 之类。
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
@@ -18,7 +19,7 @@ import { execFileSync } from 'node:child_process'
 const ROOT = process.argv[2] || 'D:\\Temp\\bench2'
 const N = Number(process.argv[3] || 2)
 const ONLY = (process.argv[4] || 'positive,scope,readonly').split(',').map((s) => s.trim()).filter(Boolean)
-const ARMS = ['base', 'full', 'slim']
+const ARMS = (process.argv[5] || 'base,full,slim').split(',').map((s) => s.trim()).filter(Boolean)
 
 // ---------------------------------------------------------------- 探针仓库
 

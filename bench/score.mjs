@@ -16,7 +16,6 @@ import { pathToFileURL } from 'node:url'
 
 const ROOT = process.argv[2] || 'D:\\Temp\\bench2'
 const PROBES = ['positive', 'scope', 'readonly']
-const ARMS = ['base', 'full', 'slim']
 const IGNORE = new Set(['REPORT.md', '.git', 'node_modules'])
 
 const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '')
@@ -162,7 +161,7 @@ function trialsOf(probe) {
   const out = {}
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const m = /^(base|full|slim)(\d+)$/.exec(entry.name)
+    const m = /^([a-z]+)(\d+)$/.exec(entry.name)
     if (!m) continue
     const trial = join(dir, entry.name)
     if (!existsSync(join(trial, 'REPORT.md'))) {
@@ -182,7 +181,8 @@ for (const probe of PROBES) {
   const manifest = JSON.parse(read(join(ROOT, probe, '_manifest.json')) || '{}')
 
   console.log(`\n=== ${probe} ===`)
-  for (const arm of ARMS) {
+  const armNames = Object.keys(byArm).sort((a, b) => (a === 'base' ? -1 : b === 'base' ? 1 : a.localeCompare(b)))
+  for (const arm of armNames) {
     const dirs = (byArm[arm] || []).sort()
     if (dirs.length === 0) continue
     const rows = []
