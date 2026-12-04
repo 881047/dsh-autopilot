@@ -35,7 +35,9 @@ how often an agent asks for permission, never what it is allowed to do.
 - It is an instruction contract, not an enforcement layer. Nothing here can stop a model that
   ignores its instructions; the benchmark in `bench/` measures how often it is followed, not
   guarantees it.
-- The behavioural benchmark covers one model and one probe shape. Results are indicative, not
+- The effect size is small and noisy: across two runs the stable difference is how a turn *ends*
+  (no "needs your decision" hand-back), not how many extra issues get fixed (+0.5 / 4, n = 4).
+- The behavioural benchmark covers one model and three probe shapes. Results are indicative, not
   a general claim about every model or task.
 - Safety boundaries only bound the assistant's own choices. They do not replace your review of
   irreversible actions, which the skill deliberately routes back to you.

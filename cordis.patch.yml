@@ -4,8 +4,11 @@
 # `ctx.skills`, so `autopilot` shows up in the agent's skill catalog and is
 # usable as `/autopilot`.
 #
-# The skill body is read from `autopilot/SKILL.md` on every catalog lookup and
-# every load, so editing that file needs no reinstall and no restart.
+# The plugin reads `autopilot/SKILL.md` once, when the plugin activates, and
+# registers the parsed body eagerly. Editing the skill file therefore needs a
+# plugin re-activation (toggle it in Plugins, or restart dsh) — not a reinstall.
+# For edit-and-go iteration, mount the skill through the skills directory instead
+# (see autopilot/README.md, install option B).
 
 - insert:
     - id: autopilot-skill

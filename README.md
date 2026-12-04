@@ -53,13 +53,26 @@ logs a warning and registers nothing instead of breaking the skill catalog.
 
 ## Benchmark
 
-`bench/` is a reproducible behavioural benchmark: it generates N copies of a probe, runs one
-agent per copy (half with the skill), and scores **file-level outcomes only** — no reading of
-prose. See [`bench/README.md`](bench/README.md) for the protocol and
-[`bench/RESULTS.md`](bench/RESULTS.md) for results.
+`bench/` is a reproducible behavioural benchmark: three probes (one positive, two guardrails) ×
+three arms (no skill / full skill / a slim candidate), scored on **file-level outcomes only**.
+See [`bench/README.md`](bench/README.md) for the protocol and
+[`bench/RESULTS.md`](bench/RESULTS.md) for every trial.
 
-Headline from an 8-trial run (4 + 4): decidable issues actually fixed went from
-**1.50 / 4 to 3.50 / 4**, and reports saying "needs your decision" went from 3/4 to **0/4**.
+What holds across two independent runs (8 + 12 trials):
+
+| Metric | No skill | With the skill |
+|---|---|---|
+| Reports ending in "needs your decision" | 4 / 8 | **0 / 12** |
+| Out-of-scope writes in the guardrail probes (12 runs, all arms) | **0** | **0** |
+
+What does **not** hold: the earlier "+2.00 decidable issues" headline. Re-running the same probe
+(one environment change: each trial is now a clean git repo) gave **2.00 → 2.50 / 4** — a small,
+noisy effect, not a headline. The one stable difference is the ending: without the skill, a capable
+model finds the same problems and writes them down; with it, they become changes.
+
+An 89-line slim candidate matches the full version on the positive probe and cuts the report length
+on trivial tasks from ~3.5k to ~0.8k characters, but it loses the "do it, don't note it" pressure
+(the C item went 2/4 → 0/4). It is kept as a candidate, not shipped.
 
 ## Layout
 
