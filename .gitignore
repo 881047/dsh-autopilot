@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+.pnpm/
+
+# local run output
+.autopilot/
+*.log
+
+# editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# benchmark trials are generated, not committed
+bench/trials/

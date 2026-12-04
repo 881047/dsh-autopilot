@@ -1,0 +1,38 @@
+{
+  "name": "dsh-autopilot-skill",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness skill: keep multi-step tasks moving to delivery instead of stopping to propose next steps or wait for decisions.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "autopilot",
+    "bench",
+    "verify.mjs",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "agent",
+    "skill",
+    "autonomy"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

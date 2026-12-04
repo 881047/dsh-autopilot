@@ -1,0 +1,7 @@
+# Normalize text files to LF in the repository regardless of the checkout OS.
+* text=auto eol=lf
+
+# Keep binary assets untouched.
+*.png binary
+*.jpg binary
+*.webp binary

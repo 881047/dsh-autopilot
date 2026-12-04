@@ -1,0 +1,13 @@
+# autopilot bundle patch
+#
+# Inserts one Host plugin row. The plugin registers a skill provider on
+# `ctx.skills`, so `autopilot` shows up in the agent's skill catalog and is
+# usable as `/autopilot`.
+#
+# The skill body is read from `autopilot/SKILL.md` on every catalog lookup and
+# every load, so editing that file needs no reinstall and no restart.
+
+- insert:
+    - id: autopilot-skill
+      name: dsh-autopilot-skill
+      config: {}
