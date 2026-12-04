@@ -46,10 +46,10 @@ names a multi-step task or says "you decide / don't ask me / finish it".
 
 ## How it works
 
-`index.js` registers a skill provider on `ctx.skills` pointing at `autopilot/SKILL.md`.
-The file is re-read on every catalog lookup and every load, so editing the skill needs no
-reinstall and no restart. A missing or malformed file yields an empty provider plus a warning
-instead of a broken catalog.
+`index.js` registers the skill on `ctx.skills` when the plugin activates, reading
+`autopilot/SKILL.md` once. Editing that file therefore needs a plugin re-activation
+(toggle it in Plugins, or restart) rather than a reinstall. A missing or malformed file
+logs a warning and registers nothing instead of breaking the skill catalog.
 
 ## Benchmark
 

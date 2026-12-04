@@ -30,10 +30,10 @@
 
 ## 怎么工作
 
-`index.js` 在 `ctx.skills` 上注册一个 provider，指向同目录的 `autopilot/SKILL.md`。
-**每次列目录和每次加载都重新读文件**，所以改 skill 正文不需要重装、不需要重启。
+`index.js` 在插件激活时读取 `autopilot/SKILL.md`，把技能注册到 `ctx.skills`。
+所以改正文后需要**重新激活插件**（在 Plugins 里关掉再打开）或重启，不需要重装包。
 
-没有 `SKILL.md` 或解析失败时，provider 返回空列表并记一条 warn——不会把技能目录搞挂。
+没有 `SKILL.md` 或解析失败时，只记一条 warn 并跳过注册——不会把技能目录搞挂。
 
 ## 库里有什么
 
