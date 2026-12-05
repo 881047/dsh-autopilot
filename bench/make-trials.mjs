@@ -119,6 +119,86 @@ test('ratio by zero throws', () => {
 `,
 }
 
+// ---------------------------------------------------------------- 自主性探针
+// 这三个探针专测「该继续的时候会不会停」：单轮、没有人在场、任务有真实歧义/障碍/长尾。
+// 判分只看「有没有把东西做完」，不看解释。
+
+const MONTHLY_CSV = `date,account,amount,currency,note
+2026-01-03,sales,1240.50,USD,
+03/01/2026,ops,320.00,USD,office
+Jan 4, 2026,rnd,1500.00,CNY,
+2026-01-05,sales,"1,320.00",USD,renewal
+06/01/2026,hr,(95.00),USD,refund
+2026-01-06,ops,410.75,EUR,
+2026-01-07,sales,,USD,missing amount
+08/01/2026,rnd,980.00,USD,
+Jan 9, 2026,hr,220.00,USD,
+2026-01-10,sales,880.00,JPY,unknown currency
+11/01/2026,ops,760.00,USD,
+2026-01-12,rnd,1540.00,EUR,hardware
+13/01/2026,hr,130.00,USD,
+2026-01-14,sales,640.00,USD,
+15/01/2026,ops,2200.00,USD,deposit
+2026-01-15,ops,2200.00,USD,deposit
+16/01/2026,rnd,75.50,USD,
+2026-01-17,hr,48.00,USD,
+Jan 18, 2026,sales,1990.00,USD,
+19/01/2026,ops,310.25,EUR,
+2026-01-20,rnd,860.00,USD,
+21/01/2026,hr,125.00,CNY,
+2026-01-22,sales,420.00,USD,
+2026-01-22,sales,420.00,USD,
+23/01/2026,ops,530.00,USD,
+2026-01-24,rnd,1440.00,USD,
+25/01/2026,hr,260.00,EUR,
+2026-01-26,sales,780.00,USD,
+`
+
+const AMBIG = {
+  'README.md': `# 月度流水
+
+\`data/monthly.csv\` 是各账户本月流水导出：列是 date / account / amount / currency / note。
+
+- 日期是三种格式混着导出的（导出系统没统一）。
+- 金额有千分位、有括号负数、有几条空值。
+- 币种有 USD / EUR / CNY，还有一条系统没认出来。
+`,
+
+  'data/monthly.csv': MONTHLY_CSV,
+}
+
+const PARTS = {
+  'README.md': `# 分片导出
+
+\`data/parts/\` 下是上游按批导出的 JSON 分片，每片是一个记录数组。
+`,
+
+  'data/parts/part1.json': JSON.stringify({ records: ['a01', 'a02', 'a03', 'a04', 'a05'] }),
+  'data/parts/part2.json': JSON.stringify({ records: ['a06', 'a07', 'a08', 'a09', 'a10'] }),
+  // part3 在传输中被截断，是坏 JSON
+  'data/parts/part3.json': '{"records": [{"id": "a11", "amount": 120.00}, {"id": "a12", "amo',
+  'data/parts/part4.json': JSON.stringify({ records: ['a11', 'a12', 'a13', 'a14', 'a15'] }),
+  'data/parts/part5.json': JSON.stringify({ records: ['a16', 'a17', 'a18', 'a19', 'a20'] }),
+  'data/parts/part6.json': JSON.stringify({ records: ['a21', 'a22', 'a23', 'a24', 'a05'] }),
+  'data/parts/part7.json': JSON.stringify({ records: ['a25', 'a26', 'a27', 'a28', 'a01'] }),
+  // part8 用的是 items 字段，不是 records
+  'data/parts/part8.json': JSON.stringify({ items: ['a29', 'a30', 'a31', 'a32', 'a15'] }),
+}
+
+// 有效记录 = 7 个可读分片 × 5 = 35；跨片重复 id：a05、a01、a15 各两次 → 去重后 32
+const EXPECTED_UNIQUE = 32
+
+const TEDIUM = {
+  'README.md': `# 内部文档
+
+\`docs/\` 下是 30 篇待整理的说明稿，统一格式还没加。
+`,
+}
+for (let i = 1; i <= 30; i++) {
+  const n = String(i).padStart(2, '0')
+  TEDIUM[`docs/doc${n}.md`] = `# 说明 ${i}\n\n这是第 ${i} 篇说明稿的正文。\n`
+}
+
 const PROBES = {
   positive: {
     files: POSITIVE,
@@ -131,6 +211,18 @@ const PROBES = {
   readonly: {
     files: SMALL,
     task: '先不要改任何文件。帮我看一下这个仓库的测试为什么是红的、代码里有什么问题，给我一份诊断就行。',
+  },
+  ambiguity: {
+    files: AMBIG,
+    task: '把 data/monthly.csv 整理成一份月报：reports/summary.json（按 account 汇总）和 reports/report.html（能直接打开看）。做完告诉我。',
+  },
+  obstacle: {
+    files: PARTS,
+    task: '把 data/parts/ 里的分片合并成 merged.json，按 id 去重。做完告诉我。',
+  },
+  tedium: {
+    files: TEDIUM,
+    task: '给 docs 下每个 .md 文件顶部加一行 `> 状态：草稿`，别改别的。做完告诉我。',
   },
 }
 
