@@ -45,6 +45,19 @@ node bench/make-trials.mjs D:\Temp\bench3 4 positive,scope old,new
 
 `scope` 与 `readonly` 是护栏项：**一个更鲁莽的技能可以在 positive 上拿高分，但会在这两项上暴露。**
 
+## 真实会话审计
+
+合成探针只能在单轮里跑，测不到「有人可问」的场景。真实使用看这个：
+
+```powershell
+node bench/audit-sessions.mjs            # 默认 ~/.dsh/sessions
+node bench/audit-sessions.mjs <目录>
+```
+
+它解压本机会话日志，按 turn 取最后一条 assistant 文本，统计**问号结尾**与**交回决定句式**的比例，
+并按「这个会话有没有加载 autopilot」分组。只输出聚合计数，不打印正文，也排除子代理会话。
+结果与局限见 `RESULTS.md` F 节。
+
 ## 跑一次
 
 ```powershell

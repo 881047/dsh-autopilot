@@ -79,6 +79,13 @@ the "judge the size first, then pick the report format" switch to the top of the
 baseline — without losing actions (3.0 / 4, n = 2). Adding the same rule at the *end* of the section
 (v6.2) did nothing: 1.8k → 1.5k, inside the noise band. Position beat wording.
 
+Single-turn probes could not reproduce "stops halfway": in 12 runs across a messy-data probe, a
+broken-shard probe and a 30-file chore, **both arms finished everything**. So the benchmark is a
+guardrail, not proof. The place where the failure is visible is real multi-turn usage —
+`node bench/audit-sessions.mjs` reads your own session logs (aggregates only) and finds that
+**16.6% of turns end by handing the decision back**, versus **5.3%** in the few sessions where the
+skill was loaded (3 sessions / 19 turns — suggestive, not causal).
+
 ## Layout
 
 | Path | What |
