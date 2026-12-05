@@ -86,6 +86,13 @@ guardrail, not proof. The place where the failure is visible is real multi-turn 
 **16.6% of turns end by handing the decision back**, versus **5.3%** in the few sessions where the
 skill was loaded (3 sessions / 19 turns — suggestive, not causal).
 
+**1.3.0 rewrote the skill around a working method** (goal → acceptance standard → plan → keep going
+→ deliver) instead of a list of prohibitions: 317 lines became 84. The measurements are not
+decisive at n = 2 (positive probe 2.00 vs 4.00, historical range 2.0–3.0), and the rewrite needed
+one correction — trivial tasks went back to long reports (1,198 chars) until the "small change →
+3–5 lines" rule was restored (438 chars). The earlier version is frozen at
+`bench/arms/full-v6.4.md` if you want to compare or roll back.
+
 ## Layout
 
 | Path | What |

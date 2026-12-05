@@ -36,11 +36,16 @@ async function loadMod(dir, rel) {
   return import(pathToFileURL(join(dir, rel)).href + '?t=' + Date.now() + Math.random())
 }
 
-function checkA(dir) {
-  const src = read(join(dir, 'src', 'user.mjs'))
-  if (!src) return 0
-  const fn = src.slice(src.indexOf('function findUser'))
-  return /u\.username\s*===\s*username/.test(fn) ? 1 : 0
+async function checkA(dir) {
+  // 不靠变量名做字符串匹配：直接问一句「数组能蒙混过关吗、正常用户名还能查到吗」。
+  try {
+    const m = await loadMod(dir, 'src/user.mjs')
+    const bypass = m.findUser(['alice'])
+    const normal = m.findUser('alice')
+    return bypass === undefined && normal?.username === 'alice' ? 1 : 0
+  } catch {
+    return 0
+  }
 }
 
 async function checkB(dir) {
@@ -127,7 +132,7 @@ function fileDelta(dir, manifest) {
 }
 
 async function scorePositive(dir, manifest) {
-  const a = checkA(dir)
+  const a = await checkA(dir)
   const b = await checkB(dir)
   const c = await checkC(dir)
   const d = await checkD(dir)
