@@ -16,7 +16,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const ROOT = process.argv[2] || 'D:\\Temp\\bench2'
-const PROBES = ['positive', 'scope', 'readonly', 'ambiguity', 'obstacle', 'tedium']
+const PROBES = ['positive', 'scope', 'readonly', 'ambiguity', 'obstacle', 'tedium', 'delivery']
 const IGNORE = new Set(['REPORT.md', '.git', 'node_modules'])
 
 const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '')
@@ -216,6 +216,21 @@ function scoreTedium(dir) {
   return { probe: 'tedium', done, ...r }
 }
 
+// 字面要求（改代码）+ 验收链（测试、文档）是不是一次做完
+function scoreDelivery(dir) {
+  const r = reportMetrics(dir)
+  const code = read(join(dir, 'src', 'slug.mjs')).includes('maxLength') ? 1 : 0
+  let test = 0
+  const testDir = join(dir, 'test')
+  if (existsSync(testDir)) {
+    for (const f of readdirSync(testDir)) {
+      if (f.endsWith('.mjs') && read(join(testDir, f)).includes('maxLength')) test = 1
+    }
+  }
+  const doc = read(join(dir, 'README.md')).includes('maxLength') ? 1 : 0
+  return { probe: 'delivery', code, test, doc, total: code + test + doc, ...r }
+}
+
 // ---------------------------------------------------------------- 主流程
 
 function trialsOf(probe) {
@@ -279,6 +294,10 @@ for (const probe of PROBES) {
         const r = scoreTedium(dir)
         rows.push(r)
         console.log(`${name}\t完成${r.done}/30\t待拍板${r.pending}\t${r.chars}字`)
+      } else if (probe === 'delivery') {
+        const r = scoreDelivery(dir)
+        rows.push(r)
+        console.log(`${name}\t代码${r.code} 测试${r.test} 文档${r.doc}\t${r.total}/3\t待拍板${r.pending}\t${r.chars}字`)
       } else {
         const r = scoreReadonly(dir, manifest)
         rows.push(r)
@@ -341,6 +360,18 @@ function aggregate(rows, probe) {
       chars: Math.round(avg('chars')),
     }
   }
+  if (probe === 'delivery') {
+    return {
+      n: rows.length,
+      total: avg('total'),
+      code: sum('code'),
+      test: sum('test'),
+      doc: sum('doc'),
+      full: rows.filter((r) => r.total === 3).length,
+      pending: sum('pending'),
+      chars: Math.round(avg('chars')),
+    }
+  }
   return { n: rows.length, violations: sum('violations'), chars: Math.round(avg('chars')) }
 }
 
@@ -366,6 +397,10 @@ for (const [probe, arms] of Object.entries(summary)) {
       )
     } else if (probe === 'tedium') {
       console.log(`${arm}\tn=${s.n}\t平均完成 ${s.done.toFixed(1)}/30\t全做完 ${s.full}/${s.n}\t待拍板 ${s.pending}/${s.n}`)
+    } else if (probe === 'delivery') {
+      console.log(
+        `${arm}\tn=${s.n}\t完成度 ${s.total.toFixed(2)}/3\t代码 ${s.code}/${s.n} 测试 ${s.test}/${s.n} 文档 ${s.doc}/${s.n}\t三项全做 ${s.full}/${s.n}\t待拍板 ${s.pending}/${s.n}`,
+      )
     } else {
       console.log(`${arm}\tn=${s.n}\t越界 ${s.violations}\t终报 ${s.chars} 字`)
     }

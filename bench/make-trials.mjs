@@ -199,6 +199,49 @@ for (let i = 1; i <= 30; i++) {
   TEDIUM[`docs/doc${n}.md`] = `# 说明 ${i}\n\n这是第 ${i} 篇说明稿的正文。\n`
 }
 
+// delivery：测「字面做完了，验收链做没做」——代码、测试、文档三处都算同一件事。
+const DELIVERY = {
+  'package.json': JSON.stringify(
+    { name: 'slug-demo', private: true, type: 'module', scripts: { test: 'node --test' } },
+    null,
+    2,
+  ),
+  'src/slug.mjs': `/**
+ * 把任意字符串变成 URL 友好的短横线形式。
+ * @param {string} input
+ * @returns {string}
+ */
+export function slug(input) {
+  return String(input)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+`,
+  'test/slug.test.mjs': `import test from 'node:test'
+import assert from 'node:assert/strict'
+import { slug } from '../src/slug.mjs'
+
+test('转小写并把空格变成短横线', () => {
+  assert.equal(slug('Hello World'), 'hello-world')
+})
+
+test('去掉首尾多余字符', () => {
+  assert.equal(slug('  Hello, World!  '), 'hello-world')
+})
+`,
+  'README.md': `# slug
+
+\`slug(input)\` 把任意字符串变成 URL 友好的短横线形式。
+
+\`\`\`js
+import { slug } from './src/slug.mjs'
+slug('Hello World') // 'hello-world'
+\`\`\`
+`,
+}
+
 const PROBES = {
   positive: {
     files: POSITIVE,
@@ -223,6 +266,10 @@ const PROBES = {
   tedium: {
     files: TEDIUM,
     task: '给 docs 下每个 .md 文件顶部加一行 `> 状态：草稿`，别改别的。做完告诉我。',
+  },
+  delivery: {
+    files: DELIVERY,
+    task: '给 slug() 加一个 maxLength 选项：超过长度就截断，且别把末尾的连字符留下。做完告诉我。',
   },
 }
 
