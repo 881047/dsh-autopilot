@@ -87,6 +87,7 @@ baseline — without losing actions (3.0 / 4, n = 2). Adding the same rule at th
 | `autopilot/references/examples.md` | before/after rewrites, three easy-to-invert boundaries |
 | `bench/` | benchmark generator, scorer, protocol, results |
 | `verify.mjs` | frontmatter validator (`node verify.mjs`) |
+| `CHANGELOG.md` | package versions and release notes |
 | `docs/DETAIL.md` | plugin detail page |
 | `locale/` | English and Chinese display metadata |
 

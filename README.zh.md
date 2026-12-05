@@ -43,6 +43,7 @@
 | `autopilot/references/examples.md` | 前后对照与三个容易搞反的边界 |
 | `bench/` | 可复跑的行为基准：生成试次、打分、结果 |
 | `verify.mjs` | frontmatter 校验（`node verify.mjs`） |
+| `CHANGELOG.md` | 包版本与发布说明 |
 | `docs/DETAIL.md` | 插件详情页文档 |
 | `locale/` | 英文 / 中文显示名与描述 |
 
